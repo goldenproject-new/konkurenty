@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Анализ конкурентов — ниша отлива воском</title>
+<style>
+  :root{
+    --bg:#faf6ef;
+    --card:#ffffff;
+    --ink:#2b2420;
+    --muted:#6b6058;
+    --accent:#7a5c3e;
+    --accent-soft:#efe3d4;
+    --line:#e6ddd0;
+    --mystic:#5b3b7a;
+    --mystic-soft:#ece2f5;
+    --gold:#b8863b;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1px 1px at 12% 18%, rgba(184,134,59,.35) 50%, transparent 51%),
+      radial-gradient(1px 1px at 68% 8%, rgba(91,59,122,.30) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 84% 32%, rgba(184,134,59,.30) 50%, transparent 51%),
+      radial-gradient(1px 1px at 30% 62%, rgba(91,59,122,.25) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 92% 74%, rgba(184,134,59,.3) 50%, transparent 51%),
+      radial-gradient(1px 1px at 6% 85%, rgba(91,59,122,.25) 50%, transparent 51%),
+      radial-gradient(1px 1px at 50% 95%, rgba(184,134,59,.25) 50%, transparent 51%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.6;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:40px 24px 80px;}
+
+  header.page-header{margin-bottom:28px;text-align:center;}
+  .glyph-row{
+    display:flex;align-items:center;justify-content:center;gap:14px;
+    margin-bottom:10px;font-size:1.4rem;color:var(--mystic);opacity:.85;
+  }
+  .glyph-row .candle{display:inline-block;animation:flicker 2.6s infinite ease-in-out;transform-origin:center bottom;}
+  @keyframes flicker{
+    0%,100%{opacity:1;transform:scale(1) rotate(0deg);}
+    20%{opacity:.85;transform:scale(0.96) rotate(-1deg);}
+    45%{opacity:1;transform:scale(1.04) rotate(1deg);}
+    70%{opacity:.9;transform:scale(0.98) rotate(-0.5deg);}
+  }
+  .glyph-row .twinkle{animation:twinkle 3.4s infinite ease-in-out;}
+  @keyframes twinkle{0%,100%{opacity:.55;}50%{opacity:1;}}
+  h1{font-size:1.7rem;margin:0 0 8px;color:var(--ink);letter-spacing:.01em;}
+  .subtitle{color:var(--muted);font-size:0.98rem;margin:0 auto;max-width:640px;}
+  .divider{display:flex;align-items:center;gap:10px;color:var(--gold);opacity:.7;margin:22px 0;font-size:.85rem;}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+
+  .meta-box{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:18px 20px;margin-top:6px;font-size:0.92rem;color:var(--muted);text-align:left;
+  }
+  .meta-box b{color:var(--ink);}
+
+  .tabbar{
+    position:sticky;top:0;z-index:20;
+    display:grid;grid-template-columns:repeat(4, 1fr);gap:8px;
+    padding:10px;margin:0 0 28px;
+    background:rgba(250,246,239,.9);backdrop-filter:blur(6px);
+    border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 4px 18px rgba(91,59,122,.06);
+  }
+  .tab-btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    background:transparent;border:1px solid transparent;border-radius:12px;
+    padding:11px 14px;font-size:0.9rem;font-family:inherit;color:var(--muted);
+    cursor:pointer;transition:all .2s ease;
+  }
+  .tab-btn .ic{font-size:1.05rem;}
+  .tab-btn:hover{background:var(--accent-soft);color:var(--ink);}
+  .tab-btn.active{
+    background:linear-gradient(135deg,var(--mystic) 0%,#7a5c3e 130%);
+    color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(91,59,122,.35);
+  }
+  .tab-panel{display:none;animation:fadeIn .35s ease;}
+  .tab-panel.active{display:block;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  h3.section-title{
+    margin:0 0 16px;font-size:1.15rem;color:var(--ink);
+    border-bottom:1px solid var(--line);padding-bottom:8px;
+    display:flex;align-items:center;gap:8px;
+  }
+  p.section-note{color:var(--muted);font-size:0.92rem;margin:-8px 0 20px;}
+
+  .overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:22px;}
+  .overview-tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 16px;text-align:center;}
+  .overview-tile .num{font-size:1.5rem;color:var(--mystic);font-weight:700;}
+  .overview-tile .lbl{font-size:.8rem;color:var(--muted);margin-top:4px;}
+
+  .narrative-block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 28px;margin-bottom:22px;}
+  .narrative-block h4{margin:0 0 6px;font-size:1.1rem;color:var(--mystic);display:flex;align-items:center;gap:8px;}
+  .narrative-block .kicker{font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;color:var(--gold);font-weight:700;margin-bottom:6px;display:block;}
+  .narrative-block p{font-size:.96rem;color:#3a332d;margin:0 0 12px;}
+  .narrative-block p:last-child{margin-bottom:0;}
+
+  .fact-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px;font-size:.94rem;color:#3a332d;}
+  .fact-card b{color:var(--ink);}
+
+  .final-note{background:#fff7ec;border:1px solid #eed9b6;border-radius:12px;padding:18px 20px;font-size:0.94rem;color:#5c4a26;position:relative;}
+  .final-note::before{content:"🔮";margin-right:8px;}
+
+  table.comptable{width:100%;border-collapse:collapse;margin-top:10px;font-size:.88rem;}
+  table.comptable th{text-align:left;background:var(--mystic-soft);color:var(--mystic);padding:8px 10px;border:1px solid var(--line);}
+  table.comptable td{padding:8px 10px;border:1px solid var(--line);vertical-align:top;color:#3a332d;}
+  a.comp-link{color:var(--mystic);text-decoration:none;border-bottom:1px dotted var(--gold);}
+  a.comp-link:hover{border-bottom-style:solid;}
+  .comp-card h4 a.comp-link{color:inherit;border-bottom-color:rgba(184,134,59,.6);}
+
+  .comp-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-bottom:18px;border-left:3px solid var(--mystic-soft);}
+  .comp-card .comp-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+  .comp-card h4{margin:0;font-size:1.08rem;color:var(--mystic);}
+  .comp-badge{font-size:.78rem;font-weight:700;color:var(--gold);background:#fdf1de;padding:3px 10px;border-radius:20px;white-space:nowrap;}
+  .direct-badge{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:3px 10px;border-radius:20px;}
+  .direct-badge.yes{background:#fde3e3;color:#a13a3a;}
+  .direct-badge.no{background:#e6f3e6;color:#3a7a3a;}
+  .comp-card .field-label{font-weight:600;color:var(--ink);font-size:.88rem;margin:10px 0 3px;}
+  .comp-card .field-text{font-size:.92rem;color:#3a332d;}
+
+  footer.page-footer{margin-top:36px;text-align:center;color:var(--muted);font-size:.82rem;}
+
+  /* ---------- Deep-dive: 5 direct wax competitors ---------- */
+  .deep-card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:26px 28px;margin-bottom:24px;
+  }
+  .deep-card .deep-head{
+    display:flex;align-items:center;justify-content:space-between;
+    flex-wrap:wrap;gap:10px;margin-bottom:6px;
+  }
+  .deep-card h4{margin:0;font-size:1.15rem;color:var(--mystic);}
+  .deep-card .deep-channel{font-size:.82rem;color:var(--muted);margin-bottom:14px;}
+  .tov-box{
+    background:var(--mystic-soft);border-radius:10px;padding:10px 14px;
+    margin-bottom:14px;font-size:.9rem;color:var(--mystic);
+  }
+  .tov-box b{color:var(--mystic);}
+  .deep-card h5{
+    margin:16px 0 8px;font-size:.86rem;text-transform:uppercase;letter-spacing:.04em;
+    color:var(--gold);font-weight:700;
+  }
+  .method-list{margin:0;padding-left:20px;}
+  .method-list li{font-size:.92rem;color:#3a332d;margin-bottom:6px;}
+  .post-list{margin:0;padding-left:0;list-style:none;}
+  .post-list li{
+    font-size:.9rem;color:#3a332d;margin-bottom:8px;padding-left:16px;
+    border-left:2px solid var(--accent-soft);
+  }
+  .post-list .reactions{display:block;color:var(--muted);font-size:.82rem;margin-top:2px;}
+  .price-list{margin:0;padding-left:0;list-style:none;}
+  .price-list li{
+    display:flex;justify-content:space-between;gap:12px;
+    font-size:.9rem;color:#3a332d;padding:7px 0;border-bottom:1px dashed var(--line);
+  }
+  .price-list li:last-child{border-bottom:none;}
+  .price-list .price-val{font-weight:700;color:var(--accent);white-space:nowrap;}
+  table.matrix5{width:100%;border-collapse:collapse;margin-top:10px;font-size:.86rem;}
+  table.matrix5 th{text-align:left;background:var(--mystic-soft);color:var(--mystic);padding:8px 9px;border:1px solid var(--line);}
+  table.matrix5 td{padding:8px 9px;border:1px solid var(--line);vertical-align:top;color:#3a332d;}
+  .win-list{margin:0;padding-left:0;list-style:none;}
+  .win-list li{display:flex;gap:12px;margin-bottom:14px;font-size:.95rem;color:#3a332d;}
+  .win-list li .num-badge{
+    flex:0 0 auto;width:26px;height:26px;border-radius:50%;
+    background:var(--mystic-soft);color:var(--mystic);font-weight:700;font-size:.82rem;
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  @media (max-width:640px){
+    .tabbar{position:static;grid-template-columns:repeat(2, 1fr);}
+    .tab-btn{font-size:.82rem;padding:9px 8px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="page-header">
+  <div class="glyph-row">
+    <span class="twinkle">✦</span>
+    <span class="candle">🪞</span>
+    <span>☾</span>
+    <span class="candle" style="animation-delay:.8s;">🪞</span>
+    <span class="twinkle" style="animation-delay:1.2s;">✦</span>
+  </div>
+  <h1>Анализ конкурентов</h1>
+  <p class="subtitle">Ниша: отлив/чистка воском и смежные эзотерические практики. Разбор 10 Telegram-каналов, максимально близких по тематике к каналу Екатерины.</p>
+</header>
+
+<div class="divider">☽ · ✦ · ☾</div>
+
+<nav class="tabbar" role="tablist" aria-label="Разделы документа">
+  <button class="tab-btn active" data-tab="overview" role="tab" aria-selected="true"><span class="ic">🔮</span>Обзор</button>
+  <button class="tab-btn" data-tab="table" role="tab" aria-selected="false"><span class="ic">📊</span>Сравнение и разбор</button>
+  <button class="tab-btn" data-tab="profiles" role="tab" aria-selected="false"><span class="ic">🪞</span>Профили</button>
+  <button class="tab-btn" data-tab="insights" role="tab" aria-selected="false"><span class="ic">☾</span>Выводы</button>
+</nav>
+
+<!-- ============ TAB: OVERVIEW ============ -->
+<section class="tab-panel active" id="tab-overview">
+  <div class="meta-box">
+    <b>Источники и охват:</b> разбор шёл в два захода. Сначала — из присланного списка ~40 Telegram- и Instagram-ссылок отобраны 10 каналов, максимально близких к Кате по тематике (воск/отливки, свечная магия, чистки и защиты, родовые практики); данные собраны из открытых публичных превью Telegram (число подписчиков, описание, позиционирование). Затем — отдельный глубокий контентный аудит 5 ключевых прямых конкурентов именно по отливу воском: тон голоса, метод, вовлекающие посты с реакциями, цены. Два конкурента (Лара и Евгения Кондрашина) попали в оба захода, ещё трое (Виктория Шунина, Евгения Толстых-Унтерберг, Алеся) — новые каналы, найденные только на этапе глубокого аудита. Все 13 уникальных каналов сведены в одну таблицу на вкладке «Сравнение и разбор».<br><br>
+    <b>Что осталось за кадром:</b> Instagram-профили и полностью закрытые Telegram-каналы (например, Lana_magic_tarot_9, ella_vedmacanal, vosksecrets — частично закрыт) технически недоступны без входа в аккаунт — их не включили в этот разбор. Публичное превью Telegram также не показывает цены, реальные охваты постов и содержимое платных продуктов у большинства каналов — по 8 из 13 это верхнеуровневая разведка позиционирования, а не глубокий аудит.
+  </div>
+
+  <div class="overview-grid">
+    <div class="overview-tile"><div class="num">13</div><div class="lbl">уникальных каналов в разборе (10 — общий скан + 3 новых в глубоком аудите)</div></div>
+    <div class="overview-tile"><div class="num">7</div><div class="lbl">прямых конкурентов по отливу воском — 5 из них разобраны детально</div></div>
+    <div class="overview-tile"><div class="num">~3 660</div><div class="lbl">средняя аудитория конкурента (подписчики, по 10 каналам с открытыми данными)</div></div>
+    <div class="overview-tile"><div class="num">0 из 13</div><div class="lbl">публикуют цены открыто в описании канала</div></div>
+  </div>
+
+  <div class="divider">✦</div>
+  <p style="color:var(--muted);text-align:center;font-size:.95rem;">
+    Переключайтесь между вкладками выше: «Сравнение и разбор» — общая таблица по 13 каналам плюс детальный аудит 5 прямых конкурентов, «Профили» — подробная карточка на каждого из первых 10 конкурентов, «Выводы» — что это значит для позиционирования Кати.
+  </p>
+</section>
+
+<!-- ============ TAB: TABLE ============ -->
+<section class="tab-panel" id="tab-table">
+  <h3 class="section-title"><span>📊</span> Сравнение и глубокий разбор конкурентов</h3>
+  <p class="section-note">Сначала — панорама всех 10 каналов рядом с Катей, затем — детальный контентный аудит пяти ключевых прямых конкурентов по отливу воском: как продают, чем привлекают людей и сколько берут за работу.</p>
+  <div class="narrative-block">
+    <div style="overflow-x:auto;">
+    <table class="comptable">
+      <tr><th>Канал</th><th>Подписчики</th><th>Позиционирование</th><th>Прямой конкурент по воску?</th></tr>
+      <tr><td><a class="comp-link" href="https://t.me/vosksecrets" target="_blank" rel="noopener">Восковые секреты 🐝 (vosksecrets)</a></td><td>2 690</td><td>Комьюнити по восковым отливкам как способу очистки энергополя — обмен опытом и обучение технике</td><td>Да — прямой</td></tr>
+      <tr><td><a class="comp-link" href="https://t.me/lara_energy_channel" target="_blank" rel="noopener">Лара отливки воском (lara_energy_channel)</a></td><td>4 962</td><td>Личный бренд мастера, услуга «отливки воском», дублируется в Instagram (lara_energy_)</td><td>Да — прямой · разбор ниже ↓</td></tr>
+      <tr><td><a class="comp-link" href="https://t.me/tatianatarolog1975" target="_blank" rel="noopener">Энергопрактик Татьяна. Отливки воском (tatianatarolog1975)</a></td><td>2 267</td><td>Диагностика через восковые отливки, энергочистка, защитные ритуалы, программные свечи на заказ</td><td>Да — прямой</td></tr>
+      <tr><td><a class="comp-link" href="https://t.me/vedmin_kotel777" target="_blank" rel="noopener">🧿Ведьмин котёл 🪬 (vedmin_kotel777)</a></td><td>4 493</td><td>Широкий набор: Рейки, Таро, диагностика и чистки от негатива, обучение ясновидению</td><td>Косвенный — шире по услугам</td></tr>
+      <tr><td><a class="comp-link" href="https://t.me/SlavynstvoSiynaIisa" target="_blank" rel="noopener">☀️🌜Божественная магия 🍀 (SlavynstvoSiynaIisa)</a></td><td>5 730</td><td>«Ведьма, медиум и берегиня рода» — снятие негатива, обережная магия, обучение магии</td><td>Косвенный — пересекается по родовым практикам</td></tr>
+      <tr><td><a class="comp-link" href="https://t.me/evgenijawax" target="_blank" rel="noopener">Магичу по науке. Евгения Кондрашина (evgenijawax)</a></td><td>9 575</td><td>«Научный» подход к магии, обучение восковым отливкам через физику и НЛП — крупнейший охват в подборке</td><td>Да — прямой · разбор ниже ↓</td></tr>
+      <tr><td><a class="comp-link" href="https://t.me/katerinabobrowa" target="_blank" rel="noopener">Взращиваю мудрых Ведьм 🦉 Sova (katerinabobrowa)</a></td><td>2 331</td><td>Школа Таро: «доведу с 0 до мастера», заявлен кейс ученицы на 1 млн ₽ за 2 месяца</td><td>Нет — фокус на обучении Таро</td></tr>
+      <tr><td><a class="comp-link" href="https://t.me/practical_magic" target="_blank" rel="noopener">Магия. Свечи. Таро. (practical_magic)</a></td><td>1 792</td><td>Свечное мастерство, свечная магия, диагностика негатива, обучение — оформлена как ИП</td><td>Косвенный — свечи, не воск-диагностика</td></tr>
+      <tr><td><a class="comp-link" href="https://t.me/magicheskie_svechi_1723" target="_blank" rel="noopener">МАГИЧЕСКИЕ СВЕЧИ • 1723 (magicheskie_svechi_1723)</a></td><td>1 800</td><td>Мистическая поддержка через тему свечей, эмоциональный, «человечный» тон подачи</td><td>Косвенный — товарный магазин свечей</td></tr>
+      <tr><td><a class="comp-link" href="https://t.me/moon_mood_shop" target="_blank" rel="noopener">🌛Moon-mood 🌜 Свечи • Магия (moon_mood_shop)</a></td><td>990</td><td>Магазин магических свечей с сайтом и VK, товарная воронка — как у Кати на Wildberries</td><td>Косвенный — товарная модель, не услуги</td></tr>
+      <tr><td><a class="comp-link" href="https://t.me/viktoriya_shunina" target="_blank" rel="noopener">Виктория Шунина 🦅 (Шунина Виктория МАГ)</a></td><td>не указана в аудите</td><td>Жёсткий «восковый шугаринг» — авторитетное, силовое удаление негатива с курсами и клубом практиков</td><td>Да — прямой · разбор ниже ↓</td></tr>
+      <tr><td><a class="comp-link" href="https://t.me/tolstyh_unterberg" target="_blank" rel="noopener">Евгения Толстых-Унтерберг 🐱 (MAGIC)</a></td><td>не указана в аудите</td><td>«Подружка-ведьма» — лёгкая бытовая чистка свечами и восковые отливы через призму 4 стихий</td><td>Да — прямой · разбор ниже ↓</td></tr>
+      <tr><td><a class="comp-link" href="https://t.me/Alessya_LesnayaVedma" target="_blank" rel="noopener">Алеся 🌿 (Школа магии «Лесная ведьма»)</a></td><td>не указана в аудите</td><td>Академичная обрядовая магия, отливки на рунах и травах, строгие правила безопасности мастера</td><td>Да — прямой · разбор ниже ↓</td></tr>
+    </table>
+    </div>
+    <p style="color:var(--muted);font-size:.85rem;margin-top:10px;">5 прямых конкурентов, отмеченных «разбор ниже ↓», детально разложены дальше на этой же вкладке: тон голоса, метод, топ-посты с реакциями и цены.</p>
+  </div>
+  <div class="divider">☽ · ✦ · ☾</div>
+  <h3 class="section-title"><span>🕯️</span> Глубокий разбор: 5 прямых конкурентов по отливу воском</h3>
+  <p class="section-note">Из 7 прямых конкурентов по отливу воском из таблицы выше эти пятеро (Лара и Кондрашина — те же каналы, что и в таблице; Шунина, Толстых-Унтерберг и Алеся — новые, найдены дополнительно) разобраны детальным контентным аудитом: тон голоса, метод, вовлекающие посты с реакциями и цены. Восковые секреты и Татьяна остались на уровне общего скана из таблицы выше — по ним такого глубокого разбора пока нет.</p>
+
+  <div class="deep-card">
+    <div class="deep-head">
+      <h4>1. Виктория Шунина 🦅 <span style="font-weight:400;color:var(--muted);font-size:.85rem;">(Шунина Виктория МАГ)</span></h4>
+    </div>
+    <div class="deep-channel">Канал: <a class="comp-link" href="https://t.me/viktoriya_shunina" target="_blank" rel="noopener">t.me/viktoriya_shunina</a></div>
+    <div class="tov-box"><b>Тон голоса:</b> жёсткий, авторитетный, прямой (использует мат для эмоционального пробития). Позиционирует себя как сурового практика, у которого магия — работающая система, а не «розовые сопли».</div>
+
+    <h5>Метод и уникальные фишки</h5>
+    <ul class="method-list">
+      <li>Называет свои отливки «восковым шугарингом» — методом жёсткого удаления негатива с корнем.</li>
+      <li>Учит, что отливки работают только с тремя нижними «смертными» телами человека.</li>
+      <li>Жёстко контролирует энергообмен: требует от подписчиков активных реакций и комментариев, пугая тем, что «молчаливое потребление» перекрывает им финансовые каналы.</li>
+    </ul>
+
+    <h5>Топ-5 вовлекающих постов</h5>
+    <ul class="post-list">
+      <li>Пост-практика очищения солью: простой ритуал смыва трудностей через соль.<span class="reactions">❤ 118 · 🔥 35 · 💯 9</span></li>
+      <li>Пост-тест «Кто вы»: интерактивный выбор карт для определения психотипа и блоков.<span class="reactions">❤ 76 · 🔥 51 · 😍 5</span></li>
+      <li>Пост о детях и отливках: как быстрой отливкой сбить температуру у ребёнка.<span class="reactions">🔥 47 · ❤ 4 · 👍 4</span></li>
+      <li>Пост о тотемах: гайд по поиску своего животного силы.<span class="reactions">🔥 67 · ❤ 16 · 🤩 7</span></li>
+      <li>Пост «Мудрый совет»: интерактивное предсказание от Высших сил на неделю.<span class="reactions">❤ 43 · 🔥 13</span></li>
+    </ul>
+
+    <h5>Продукты и цены</h5>
+    <ul class="price-list">
+      <li>Личная чистка воском (9 дней) — только после консультации; дети до 14 лет 50%, младенцы бесплатно<span class="price-val">11 000 ₽</span></li>
+      <li>Курс «Восковые отливки» (9 поток), базовый<span class="price-val">от 11 000 ₽</span></li>
+      <li>Курс «Восковые отливки», премиум с куратором<span class="price-val">29 000 ₽</span></li>
+      <li>Курс по скруткам «Магия Огня. Вихри Перуна»<span class="price-val">24 000 ₽</span></li>
+      <li>Клуб практиков «Грифон» — закрытая база знаний и чат<span class="price-val">3 000 ₽/мес</span></li>
+    </ul>
+  </div>
+
+  <div class="deep-card">
+    <div class="deep-head">
+      <h4>2. Евгения Кондрашина 🧠 <span style="font-weight:400;color:var(--muted);font-size:.85rem;">(Магичу по науке)</span></h4>
+    </div>
+    <div class="deep-channel">Канал: <a class="comp-link" href="https://t.me/evgenijawax" target="_blank" rel="noopener">t.me/evgenijawax</a></div>
+    <div class="tov-box"><b>Тон голоса:</b> логичный, исследовательский, абсолютно заземлённый. Позиционирует отливки не как мистику, а как физико-химический процесс плазмы воска и работу с подсознанием.</div>
+
+    <h5>Метод и уникальные фишки</h5>
+    <ul class="method-list">
+      <li>Создала связку «Восковые отливки + НЛП»: чистка лишь освобождает место от негатива, а новые нейронные связи (установки на деньги/любовь) нужно «вшивать» через практики НЛП.</li>
+      <li>Разрушает мифы об «особом даре» — заявляет, что лить воск может каждый, у кого есть алгоритм и понимание техники безопасности.</li>
+      <li>Категорически запрещает использовать воск повторно — переплавка возвращает весь деструктив назад.</li>
+    </ul>
+
+    <h5>Топ-5 вовлекающих постов</h5>
+    <ul class="post-list">
+      <li>Пост о навязанных желаниях: «Покупали ли вы вещи и не носили?..» — анализ блоков на манипуре.<span class="reactions">👍 126 · ❤ 30</span></li>
+      <li>Пост-тест «Благословение Рода»: интерактив на выбор карты.<span class="reactions">❤ 59 · 🔥 30 · 👍 18</span></li>
+      <li>Пост «За дар надо платить?»: разбор вредных установок о том, что целитель должен быть бедным.<span class="reactions">🔥 35 · ❤ 16</span></li>
+      <li>Пост «Что такое заливка воском»: как работает программирование биополя после чистки.<span class="reactions">🔥 34 · ❤ 19</span></li>
+      <li>Лайф-пост с пляжа: показ отдыха мастера как маркер личной силы.<span class="reactions">🔥 93 · ❤ 11</span></li>
+    </ul>
+
+    <h5>Продукты и цены</h5>
+    <ul class="price-list">
+      <li>Демо-доступ к базовому курсу отливок<span class="price-val">290 ₽</span></li>
+      <li>Демо-доступ к 1 модулю (11 уроков воска + НЛП)<span class="price-val">490 ₽</span></li>
+      <li>Базовый курс по отливкам (17 уроков)<span class="price-val">13 790 ₽</span></li>
+      <li>Флагманский курс «Зелёная трансформация» — глубокое перепрограммирование жизни<span class="price-val">по запросу</span></li>
+    </ul>
+  </div>
+
+  <div class="deep-card">
+    <div class="deep-head">
+      <h4>3. Лара 🕯 <span style="font-weight:400;color:var(--muted);font-size:.85rem;">(Лара отливки воском)</span></h4>
+    </div>
+    <div class="deep-channel">Канал: <a class="comp-link" href="https://t.me/lara_energy_channel" target="_blank" rel="noopener">t.me/lara_energy_channel</a> (см. также в таблице выше)</div>
+    <div class="tov-box"><b>Тон голоса:</b> целительский, мягкий, обволакивающий, чистый. Обращается к «Светлым Силам» и Роду.</div>
+
+    <h5>Метод и уникальные фишки</h5>
+    <ul class="method-list">
+      <li>Специализация на тяжёлом негативе: крадники, сущности, закрытые дороги, подклады.</li>
+      <li>Бескомпромиссный подход к материалу: открыто воюет с «дешёвой эзотерикой», заявляя, что отливать кусочком в 30 грамм бесполезно — на одну глубокую чистку чакр тратит до 6 кг чистого пчелиного воска.</li>
+      <li>Работает только по свежему фото в полный рост.</li>
+    </ul>
+
+    <h5>Топ-5 вовлекающих постов</h5>
+    <ul class="post-list">
+      <li>Пост-калькуляция стоимости чистки: честный расклад, почему работа не может стоить дёшево (себестоимость воска, свечей, соли).<span class="reactions">🔥 15 · 👍 3</span></li>
+      <li>Пост «Пиявки активизировались»: что делать, когда после чистки объявляются старые знакомые, пытающиеся стянуть энергию назад.<span class="reactions">👍 16 · 💯 3</span></li>
+      <li>Практика с полынью: как очистить углы дома от застойной энергии.<span class="reactions">❤ 35 · 👍 5</span></li>
+      <li>Пост-разбор отливок: наглядное видео того, как на воске отливается сущность с хвостом.<span class="reactions">🔥 18 · ❤ 3</span></li>
+      <li>Пост «Отливка — не волшебная палочка»: воск убирает преграды, но идти по дороге клиент должен сам.<span class="reactions">❤ 46 · 🙏 3</span></li>
+    </ul>
+
+    <h5>Продукты и цены</h5>
+    <ul class="price-list">
+      <li>Диагностическая отливка воском<span class="price-val">1 500 ₽</span></li>
+      <li>Глубокая чистка чакр (с расходом воска)<span class="price-val">14 000 ₽</span></li>
+      <li>Чистка финансового канала и открытие дорог<span class="price-val">15 000 ₽</span></li>
+    </ul>
+  </div>
+
+  <div class="deep-card">
+    <div class="deep-head">
+      <h4>4. Евгения Толстых-Унтерберг 🐱 <span style="font-weight:400;color:var(--muted);font-size:.85rem;">(MAGIC)</span></h4>
+    </div>
+    <div class="deep-channel">Канал: <a class="comp-link" href="https://t.me/tolstyh_unterberg" target="_blank" rel="noopener">t.me/tolstyh_unterberg</a></div>
+    <div class="tov-box"><b>Тон голоса:</b> «подружка-ведьма». Очень лёгкий, бытовой, семейный контент — показывает детей, кошек и простые ритуалы прямо на кухонном столе.</div>
+
+    <h5>Метод и уникальные фишки</h5>
+    <ul class="method-list">
+      <li>Объясняет магию воска через соединение 4 стихий (Огонь — горение, Вода — плавление, Земля — остывание, Воздух — дым).</li>
+      <li>Учит диагностировать наплывы на обычных свечах (одна полоса наплыва — вредит мужчина, две — женщина).</li>
+      <li>Даёт огромное количество бесплатных шепотков от испуга детей и сглаза.</li>
+    </ul>
+
+    <h5>Топ-5 вовлекающих постов</h5>
+    <ul class="post-list">
+      <li>Пост «Огненная змейка»: инструкция чистки поля обычной свечой зигзагом по чакрам.<span class="reactions">❤ 25 · 🔥 6</span></li>
+      <li>Пост «Чистка жилья свечами»: как правильно обойти дом со свечой и солью.<span class="reactions">👍 25 · ❤ 12</span></li>
+      <li>Пост «7 признаков засорения поля»: простой чек-лист симптомов сглаза.<span class="reactions">❤ 7</span></li>
+      <li>Пост «Медитация Рода»: бесплатный аудиоподкаст с практикой подключения к силе предков.<span class="reactions">❤ 29 · 🔥 2</span></li>
+      <li>Пост «Свечи за упокой»: разбор глупых интернет-страшилок про порчи.<span class="reactions">❤ 12 · 🔥 3</span></li>
+    </ul>
+
+    <h5>Продукты и цены</h5>
+    <ul class="price-list">
+      <li>Диагностика биополя (воск + карты) — на акциях от 1 000 ₽<span class="price-val">1 500 ₽</span></li>
+      <li>Индивидуальный отлив (9 дней)<span class="price-val">11 000 ₽</span></li>
+      <li>Клуб «Магический будуар» — бессрочный доступ к базе<span class="price-val">3 777 ₽</span></li>
+      <li>Курс «Чистки 3.0» (дом, воск, скрутки) — вместо 25 000 ₽<span class="price-val">11 000 ₽</span></li>
+    </ul>
+  </div>
+
+  <div class="deep-card">
+    <div class="deep-head">
+      <h4>5. Алеся 🌿 <span style="font-weight:400;color:var(--muted);font-size:.85rem;">(Школа магии «Лесная ведьма»)</span></h4>
+    </div>
+    <div class="deep-channel">Канал: <a class="comp-link" href="https://t.me/Alessya_LesnayaVedma" target="_blank" rel="noopener">t.me/Alessya_LesnayaVedma</a></div>
+    <div class="tov-box"><b>Тон голоса:</b> академический, строгий, экспертный тон лесного травника и ремесленника. Магия как природный закон.</div>
+
+    <h5>Метод и уникальные фишки</h5>
+    <ul class="method-list">
+      <li>Глубокая обрядовая магия, отливки на рунах, молоке и соли.</li>
+      <li>Экстремальные правила безопасности: категорически запрещает ученикам прикасаться к отливкам руками — работает только в плотных перчатках, чтобы не перехватить чужую болезнь.</li>
+      <li>Делает лепные ведьмины свечи без фитиля — воск замешивается с сухими травами так плотно, что горит сам воск и полынь/зверобой.</li>
+    </ul>
+
+    <h5>Топ-5 вовлекающих постов</h5>
+    <ul class="post-list">
+      <li>Пост «Только в перчатках»: жёсткие правила гигиены мастера отливок.<span class="reactions">❤ 15</span></li>
+      <li>Пост «Утилизация воска»: как правильно закапывать или сжигать отработанные отливки.<span class="reactions">❤ 8</span></li>
+      <li>Пост «Симптомы чистки»: почему во время чистки болит голова, тошнит и хочется спать.<span class="reactions">❤ 7 · 🔥 2</span></li>
+      <li>Пост «Лепная свеча»: процесс создания бесфитильной свечи из трав.<span class="reactions">❤ 16 · 👍 4</span></li>
+      <li>Пост «Скрутки 7 чакр»: рецепт скручивания свечей с добавлением чакральных трав.<span class="reactions">❤ 7 · 🔥 3</span></li>
+    </ul>
+
+    <h5>Продукты и цены</h5>
+    <ul class="price-list">
+      <li>Курс «Отливка воском с нуля» (1 ступень)<span class="price-val">25 000 ₽</span></li>
+      <li>Курс «Ритуальная магия» (3 месяца)<span class="price-val">45 000 ₽</span></li>
+      <li>Программные свечи ручной работы<span class="price-val">1 500–4 000 ₽</span></li>
+      <li>Клуб на Boosty — подписка<span class="price-val">600–1 500 ₽/мес</span></li>
+    </ul>
+  </div>
+
+  <h3 class="section-title"><span>📊</span> Сравнительная матрица продуктов и цен</h3>
+  <div class="narrative-block">
+    <div style="overflow-x:auto;">
+    <table class="matrix5">
+      <tr><th>Критерий</th><th>В. Шунина 🦅</th><th>Е. Кондрашина 🧠</th><th>Лара 🕯</th><th>Е. Толстых-Унтерберг 🐱</th><th>Алеся 🌿</th></tr>
+      <tr><td>Позиционирование</td><td>Жёсткая магия как ремесло</td><td>Эзотерика + НЛП и наука</td><td>Светлое целительство</td><td>Подружка-соседка</td><td>Травница, обрядовая магия</td></tr>
+      <tr><td>Диагностика</td><td>5 000 ₽ (консультация)</td><td>—</td><td>1 500 ₽</td><td>1 000–1 500 ₽</td><td>6 000 ₽</td></tr>
+      <tr><td>Личная чистка</td><td>11 000 ₽</td><td>—</td><td>14 000–15 000 ₽</td><td>11 000 ₽</td><td>—</td></tr>
+      <tr><td>Обучение отливкам</td><td>11 000–29 000 ₽</td><td>13 790 ₽</td><td>—</td><td>11 000 ₽ (в записи)</td><td>25 000–45 000 ₽</td></tr>
+      <tr><td>Свечи / Клуб</td><td>Чат «Грифон» (3 000 ₽)</td><td>Клуб «Импульс»</td><td>Свечи под заказ</td><td>Клуб «Будуар» (3 777 ₽)</td><td>Свечи (1,5–4 тыс.), Boosty (0,6–1,5 тыс.)</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <h3 class="section-title"><span>🎯</span> Как Кате использовать этот анализ для победы на рынке</h3>
+  <div class="narrative-block">
+    <p>Среди прямых конкурентов преобладают жёсткая, требовательная подача, сухая «научность» и пугающие формулировки о тяжести негатива и объёмах расхода воска — и почти нигде не видно тёплого, заботливого тона и открытой цены. Это и есть свободное место на рынке для Кати: не копировать чужой метод и не переманивать конкретных клиентов, а последовательно вести своё — мягкую, человечную подачу с историями реальных результатов, простое и не пугающее объяснение процесса без лишней драматизации сложности и объёма работы, и прозрачный прайс там, где вся ниша прячет цены за «пишите в личку». Именно сочетание этих трёх вещей — тон, ясность и открытость — и станет тем, что выделит канал Кати на фоне всех разобранных конкурентов.</p>
+  </div>
+</section>
+
+<!-- ============ TAB: PROFILES ============ -->
+<section class="tab-panel" id="tab-profiles">
+  <h3 class="section-title"><span>🪞</span> Профили конкурентов</h3>
+  <p class="section-note">По каждому каналу — что публично видно, чем он отличается и что из этого может перенять или, наоборот, обойти Катя.</p>
+
+  <div class="comp-card">
+    <div class="comp-head">
+      <h4><a class="comp-link" href="https://t.me/vosksecrets" target="_blank" rel="noopener">Восковые секреты 🐝</a></h4>
+      <span class="comp-badge">2 690 подписчиков</span>
+    </div>
+    <span class="direct-badge yes">Прямой конкурент</span>
+    <div class="field-label">Позиционирование</div>
+    <div class="field-text">Комьюнити-формат: восковые отливки как способ очистки энергополя, участники делятся опытом, рецептами и обсуждают результаты практик, есть обучение технике.</div>
+    <div class="field-label">Что можно перенять</div>
+    <div class="field-text">Формат «комьюнити», а не только «мастер → клиент» — вовлекает через ощущение принадлежности к практике, а не только через покупку услуги.</div>
+    <div class="field-label">Слабое место</div>
+    <div class="field-text">В публичном описании нет цены, конкретных кейсов и результатов — обезличенно, без историй реальных людей.</div>
+  </div>
+
+  <div class="comp-card">
+    <div class="comp-head">
+      <h4><a class="comp-link" href="https://t.me/lara_energy_channel" target="_blank" rel="noopener">Лара отливки воском</a></h4>
+      <span class="comp-badge">4 962 подписчика</span>
+    </div>
+    <span class="direct-badge yes">Прямой конкурент</span>
+    <div class="field-label">Позиционирование</div>
+    <div class="field-text">Личный бренд мастера с услугой «отливки воском», присутствие сразу на двух площадках — Telegram и Instagram (lara_energy_) — с одинаковым позиционированием.</div>
+    <div class="field-label">Что можно перенять</div>
+    <div class="field-text">Мультиплатформенность: дублирование одного и того же бренда в Instagram расширяет охват за пределы Telegram-аудитории.</div>
+    <div class="field-label">Слабое место</div>
+    <div class="field-text">Крупнейшая аудитория среди прямых конкурентов по воску — стоит отслеживать её контент отдельно, это главный ориентир по количеству подписчиков в нише.</div>
+  </div>
+
+  <div class="comp-card">
+    <div class="comp-head">
+      <h4><a class="comp-link" href="https://t.me/tatianatarolog1975" target="_blank" rel="noopener">Энергопрактик Татьяна. Отливки воском</a></h4>
+      <span class="comp-badge">2 267 подписчиков</span>
+    </div>
+    <span class="direct-badge yes">Прямой конкурент</span>
+    <div class="field-label">Позиционирование</div>
+    <div class="field-text">Диагностика через восковые отливки с явной демонстрацией «что показывает» негатив, энергочистка, защитные ритуалы, программные свечи по персональным запросам.</div>
+    <div class="field-label">Что можно перенять</div>
+    <div class="field-text">Продуктовая линейка почти зеркальна Катиной (диагностика → чистка → программные свечи) — удобно сверять формулировки и подачу услуг напрямую.</div>
+    <div class="field-label">Слабое место</div>
+    <div class="field-text">Самая маленькая аудитория среди трёх прямых конкурентов — при этом полноценная продуктовая линейка, значит рост возможен и на этом узком позиционировании.</div>
+  </div>
+
+  <div class="comp-card">
+    <div class="comp-head">
+      <h4><a class="comp-link" href="https://t.me/vedmin_kotel777" target="_blank" rel="noopener">🧿Ведьмин котёл 🪬</a></h4>
+      <span class="comp-badge">4 493 подписчика</span>
+    </div>
+    <span class="direct-badge no">Косвенный конкурент</span>
+    <div class="field-label">Позиционирование</div>
+    <div class="field-text">Ведущая Вероника — широкий набор практик: Рейки, Таро, диагностика и чистки от негатива, обучение ясновидению.</div>
+    <div class="field-label">Что можно перенять</div>
+    <div class="field-text">«Мастер на все руки» — расширяет воронку за счёт разных входных точек интереса (кто-то придёт за Таро, кто-то за Рейки).</div>
+    <div class="field-label">Слабое место</div>
+    <div class="field-text">Размытое позиционирование — сложно понять, в чём конкретно сила эксперта, если предлагается всё сразу; воск как отдельная сильная специализация у Кати выглядит убедительнее.</div>
+  </div>
+
+  <div class="comp-card">
+    <div class="comp-head">
+      <h4><a class="comp-link" href="https://t.me/SlavynstvoSiynaIisa" target="_blank" rel="noopener">☀️🌜Божественная магия 🍀</a></h4>
+      <span class="comp-badge">5 730 подписчиков</span>
+    </div>
+    <span class="direct-badge no">Косвенный конкурент</span>
+    <div class="field-label">Позиционирование</div>
+    <div class="field-text">«Ведьма, медиум и берегиня рода» — снятие негатива, обережная магия, обучение магии, работа с родовыми темами.</div>
+    <div class="field-label">Что можно перенять</div>
+    <div class="field-text">Сильный, запоминающийся личный титул («берегиня рода») — задаёт узнаваемую роль, а не просто «мастер».</div>
+    <div class="field-label">Слабое место</div>
+    <div class="field-text">Пересекается с Катиным родовым практикумом, но менее конкретна в описании методов — нет упоминания воска или другой физической, наглядной техники.</div>
+  </div>
+
+  <div class="comp-card">
+    <div class="comp-head">
+      <h4><a class="comp-link" href="https://t.me/evgenijawax" target="_blank" rel="noopener">Магичу по науке. Евгения Кондрашина</a></h4>
+      <span class="comp-badge">9 575 подписчиков</span>
+    </div>
+    <span class="direct-badge no">Косвенный конкурент</span>
+    <div class="field-label">Позиционирование</div>
+    <div class="field-text">«Научный» подход к магии, бесплатный практикум «как безопасно убрать негатив и поставить защиту на себя и семью» как лид-магнит на входе. Крупнейшая аудитория в подборке.</div>
+    <div class="field-label">Что можно перенять</div>
+    <div class="field-text">Именно эта модель — бесплатный практикум/гайд как воронка входа — уже заложена в план трафика Кати (гайд по самодиагностике). У Евгении она явно работает на масштаб.</div>
+    <div class="field-label">Слабое место</div>
+    <div class="field-text">«Научная» рамка обезличивает магию — Катины эмоциональные, живые кейсы (беременность, найденные деньги) выглядят человечнее и убедительнее.</div>
+  </div>
+
+  <div class="comp-card">
+    <div class="comp-head">
+      <h4><a class="comp-link" href="https://t.me/katerinabobrowa" target="_blank" rel="noopener">Взращиваю мудрых Ведьм 🦉 Sova</a></h4>
+      <span class="comp-badge">2 331 подписчик</span>
+    </div>
+    <span class="direct-badge no">Не конкурент по услуге</span>
+    <div class="field-label">Позиционирование</div>
+    <div class="field-text">Школа Таро — «доведу с 0 до мастера», заявлен громкий кейс: ученица вышла на доход 1 млн ₽ за 2 месяца с помощью магии Таро.</div>
+    <div class="field-label">Что можно перенять</div>
+    <div class="field-text">Смелая подача результата ученицы в цифрах — похожий приём можно использовать и для обучения Кати отливу воском (доход учеников, а не только их личная трансформация).</div>
+    <div class="field-label">Слабое место</div>
+    <div class="field-text">Конкурент не по услуге воска, а по обучающему продукту — прямое сравнение имеет смысл в первую очередь для флагманского курса Кати за 43 900 ₽.</div>
+  </div>
+
+  <div class="comp-card">
+    <div class="comp-head">
+      <h4><a class="comp-link" href="https://t.me/practical_magic" target="_blank" rel="noopener">Магия. Свечи. Таро.</a></h4>
+      <span class="comp-badge">1 792 подписчика</span>
+    </div>
+    <span class="direct-badge no">Косвенный конкурент</span>
+    <div class="field-label">Позиционирование</div>
+    <div class="field-text">Свечное мастерство, свечная магия, диагностика негатива, обучение — канал официально оформлен как ИП (указаны реквизиты).</div>
+    <div class="field-label">Что можно перенять</div>
+    <div class="field-text">Открытая юридическая оформленность (ИП, реквизиты) — может дополнительно повышать доверие настороженной части аудитории (см. сегмент «Скептик-рационалист» из анализа ЦА).</div>
+    <div class="field-label">Слабое место</div>
+    <div class="field-text">Небольшая аудитория при относительно широкой продуктовой линейке — возможно, распыляется между свечами, диагностикой и обучением одновременно.</div>
+  </div>
+
+  <div class="comp-card">
+    <div class="comp-head">
+      <h4><a class="comp-link" href="https://t.me/magicheskie_svechi_1723" target="_blank" rel="noopener">МАГИЧЕСКИЕ СВЕЧИ • 1723</a></h4>
+      <span class="comp-badge">1 800 подписчиков</span>
+    </div>
+    <span class="direct-badge no">Косвенный конкурент</span>
+    <div class="field-label">Позиционирование</div>
+    <div class="field-text">Эмоциональная, «человечная» подача: «бывают времена, когда нам всем нужна помощь... иногда хочется прибегнуть к чему-то более волшебному».</div>
+    <div class="field-label">Что можно перенять</div>
+    <div class="field-text">Тёплый, сочувствующий тон обращения к аудитории — резонирует с сегментом «Женщины в семейном кризисе» из анализа ЦА Кати.</div>
+    <div class="field-label">Слабое место</div>
+    <div class="field-text">Нет конкретики об услугах и ценах даже в описании — только эмоциональный крючок, без понятного следующего шага для читателя.</div>
+  </div>
+
+  <div class="comp-card">
+    <div class="comp-head">
+      <h4><a class="comp-link" href="https://t.me/moon_mood_shop" target="_blank" rel="noopener">🌛Moon-mood 🌜 Свечи • Магия</a></h4>
+      <span class="comp-badge">990 подписчиков</span>
+    </div>
+    <span class="direct-badge no">Косвенный конкурент</span>
+    <div class="field-label">Позиционирование</div>
+    <div class="field-text">Магазин магических свечей с собственным сайтом (moon-mood.ru), присутствием во ВКонтакте и на площадке Max — товарная, а не консультационная модель.</div>
+    <div class="field-label">Что можно перенять</div>
+    <div class="field-text">Собственный сайт-магазин в дополнение к маркетплейсу — снижает зависимость от одной площадки (актуально с учётом того, что у Кати сейчас трафик почти целиком держится на Wildberries).</div>
+    <div class="field-label">Слабое место</div>
+    <div class="field-text">Самая маленькая аудитория в подборке — чисто товарная модель без личности мастера и без услуг растёт медленнее, чем формат с персональным брендом, как у Кати.</div>
+  </div>
+</section>
+
+<!-- ============ TAB: INSIGHTS ============ -->
+<section class="tab-panel" id="tab-insights">
+  <h3 class="section-title"><span>☾</span> Ключевые выводы</h3>
+
+  <div class="fact-card">
+    <b>7 из 13 разобранных каналов — прямые конкуренты по отливу воском.</b> Восковые секреты, Лара и Татьяна отобраны на первом, широком скане; Кондрашина, Шунина, Толстых-Унтерберг и Алеся добавились на этапе глубокого контентного аудита (вкладка «Сравнение и разбор»). Остальные 6 — это соседняя ниша (Таро, обучение магии, свечи как товар), которая борется за то же внимание аудитории, но не за тот же чек услуги.
+  </div>
+
+  <div class="fact-card">
+    <b>Прайс не публикует никто.</b> Ни один из 13 разобранных каналов открыто не показывает цены в публичном описании — у всех «пишите в личку» (у пятерых из глубокого аудита цены удалось восстановить только благодаря контентному разбору постов, не из шапки канала). Прозрачная цена, которую Катя уже закладывает в стратегию, — не просто мелкое улучшение, а реальное отличие от всего рынка, которое можно превратить в конкурентное преимущество.
+  </div>
+
+  <div class="fact-card">
+    <b>Разброс аудитории большой — от 990 до 9 575 подписчиков (среди каналов с известным числом подписчиков).</b> Крупнейший канал в подборке (Евгения Кондрашина, «Магичу по науке») — тоже прямой конкурент по воску, но выигрывает аудиторию не глубиной услуги, а позиционированием «по науке» и демо-доступом за 290 ₽ как лид-магнитом на входе. Это рабочая модель лид-магнита, которую Катя уже частично закладывает в план трафика (гайд по самодиагностике).
+  </div>
+
+  <div class="fact-card">
+    <b>Товарная модель (Moon-mood, Магические свечи) — тот же путь, что у Кати через Wildberries.</b> Оба канала используют физический товар (свечи) как более лёгкий вход, чем услуга. Это подтверждает, что связка «сначала товар → потом канал → потом услуга» рабочая для ниши в целом, не только для Кати.
+
+  </div>
+
+  <div class="narrative-block">
+    <span class="kicker">Прямые конкуренты</span>
+    <h4>Чем Катя отличается от всех семи прямых конкурентов</h4>
+    <p>У всех семи одна и та же основа — диагностика и чистка через восковую отливку, хоть и с разной подачей: от жёсткой «магии-ремесла» у Шуниной до «научного» подхода Кондрашиной и бытовой простоты у Толстых-Унтерберг. Но именно у Кати есть то, чего почти ни у кого из них не видно в открытом контенте: подтверждённые, эмоционально сильные истории результата (беременность после чистки, найденные деньги на второй день) и открытая, «человечная» подача — Катя не боится показывать свою семью. Это ровно то отличие, которое стоит подчёркивать в контенте, а не прятать за нейтральной формулировкой услуги.</p>
+  </div>
+
+  <div class="final-note">
+    <b>Что это значит для позиционирования Кати.</b> В категории «отливки воском» конкуренция плотнее, чем казалось на первый взгляд, — 7 прямых конкурентов вместо изначально заметных двух. Но ни один из них, включая всю пятёрку из глубокого аудита, не публикует цены открыто — у всех прайс раскрывается только в переписке или приходится вычислять по постам. Прозрачный прайс, который уже заложен в общую стратегию, в этой конкурентной среде будет не «одной из фишек», а буквально единственным на рынке — стоит вынести это явно в позиционирование канала: «у нас не только сильные результаты, но и понятно, сколько это стоит — в отличие от всей ниши».
+  </div>
+</section>
+
+<div class="divider">☽ · ✦ · ☾</div>
+<footer class="page-footer">Разбор основан на 13 каналах из ~40 присланных ссылок — публичные данные Telegram-превью и контентный аудит, август 2026</footer>
+
+</div>
+
+<script>
+  (function(){
+    var tabs = document.querySelectorAll('.tab-btn');
+    var panels = {
+      overview: document.getElementById('tab-overview'),
+      table: document.getElementById('tab-table'),
+      profiles: document.getElementById('tab-profiles'),
+      insights: document.getElementById('tab-insights')
+    };
+    tabs.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var key = btn.getAttribute('data-tab');
+        tabs.forEach(function(b){
+          b.classList.remove('active');
+          b.setAttribute('aria-selected','false');
+        });
+        Object.keys(panels).forEach(function(k){
+          panels[k].classList.remove('active');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected','true');
+        panels[key].classList.add('active');
+        window.scrollTo({top:0, behavior:'smooth'});
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>
